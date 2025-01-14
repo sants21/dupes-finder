@@ -3,109 +3,110 @@ package io.muzoo.ssc;
 import io.muzoo.ssc.assignment.tracker.SscAssignment;
 import org.apache.commons.cli.*;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.io.IOException;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 
+public class Main extends SscAssignment {
 
-//class Commands{
-//    static final Option count = new Option("c", "count", false, "count the number of duplicates");
-//    static final Option algorithm = new Option("a", "algorithm", true, "specify the algorithm to use");
-//    static final Option print = new Option("p", "print", false, "print relative paths of all duplicates grouped together");
-//    static final Option path = new Option("f", "path", true, "specify the path to the target directory");
-//}
+    private static int fileCount = 0;
+    private static long totalSize = 0;
+    private static int folderCount = 0;
 
-
-
-public class Main  extends SscAssignment{
     public static void main(String[] args) {
-        //System.out.println("Hello World\n");
+        if (args.length == 0) {
+            args = new String[]{"-f", "/Users/sant/Uni/Software System Construction/ssc-y24t2-duplicate-finder-cli-sants21/testing_folder2"}; // Replace with your actual test path
+        }
+
         Options options = new Options();
         options.addOption(Option.builder("c").longOpt("count-duplicates")
                 .desc("count the number of duplicates").build());
         options.addOption(Option.builder("a").longOpt("algorithm")
                 .desc("specify the algorithm to use, with options like bbb, sha256, md5").build());
-        options.addOption(Option.builder("p").longOpt("print").longOpt("print the number of total duplicates")
+        options.addOption(Option.builder("p").longOpt("print")
                 .desc("print relative paths of all duplicates grouped together").build());
-        options.addOption(Option.builder("f").hasArg(true).desc("specify the path to the target folder").build());
-
+        options.addOption(Option.builder("f").longOpt("filePath").hasArg(true).desc("specify the path to the target folder").build());
 
         CommandLineParser parser = new DefaultParser();
-        HelpFormatter formatter = new HelpFormatter();
 
         try {
             CommandLine command = parser.parse(options, args);
 
-//            if (command.hasOption("c")) {
-//                System.out.println("Counting duplicates");
-//                // do something
-//            }
-//            if (command.hasOption("a")) {
-//                System.out.println("Using algorithm: " + command.getOptionValue("a"));
-//                // do something
-//            }
-//            if (command.hasOption("p")) {
-//                System.out.println("Printing duplicates");
-//                // do something
-//            }
-//            if (command.hasOption("f")) {
-//                System.out.println("Path: " + command.getOptionValue("f"));
-//                // do something
-//            }
             String folderPath = command.getOptionValue("f");
             String algorithm = command.getOptionValue("a");
             boolean count = command.hasOption("c");
             boolean print = command.hasOption("p");
 
-            Path rootpath = Paths.get(folderPath);
-            if (!Files.isDirectory(rootpath)){
+            if (folderPath == null) {
+                printHelp(options);
+                throw new IllegalArgumentException("The path must be specified");
+            }
+
+            Path rootPath = Paths.get(folderPath);
+            if (!Files.isDirectory(rootPath)) {
                 printHelp(options);
                 throw new IllegalArgumentException("The path is not a directory");
             }
-            if (algorithm == null){
-                printInfo(folderPath);
+
+            if (algorithm == null) {
+                printHelp(options);
+                throw new IllegalArgumentException("The algorithm must be specified");
             }
-            else{
-                switch (algorithm) {
-                    case "bbb" -> {
-                        if (count) {
-                            countDuplicates(rootpath);
-                        }
-                        if (print) {
-                            printDuplicates(rootpath);
-                        }
+
+            switch (algorithm) {
+                case "bbb" -> {
+                    if (count) {
+                        count_bbb(rootPath);
                     }
-                    case "sha256" -> {
-                        if (count) {
-                            countDuplicatesSha256(rootpath);
-                        }
-                        if (print) {
-                            printDuplicatesSha256(rootpath);
-                        }
+                }
+                case "sha256" -> {
+                    if (count) {
+                        count_sha256(rootPath);
                     }
-                    case "md5" -> {
-                        if (count) {
-                            countDuplicatesMd5(rootpath);
-                        }
-                        if (print) {
-                            printDuplicatesMd5(rootpath);
-                        }
+                }
+                case "md5" -> {
+                    if (count) {
+                        count_md5(rootPath);
                     }
                 }
             }
 
-        } catch (Exception e) {
+            Files.walkFileTree(rootPath, new SimpleFileVisitor<Path>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                    folderCount++;
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                    fileCount++;
+                    totalSize += Files.size(file);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException exc) {
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+
+            System.out.println("Number of files: " + fileCount);
+            System.out.println("Total size (bytes): " + totalSize);
+            System.out.println("Number of folders: " + folderCount); // it counts the directory itself as 1
+
+        } catch (ParseException | IOException e) {
             System.out.println("Error: " + e.getMessage());
-            return;
+            printHelp(options);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
-    public static void printHelp(Options options){
+    private static void printHelp(Options options) {
         HelpFormatter formatter = new HelpFormatter();
         formatter.printHelp("java -jar ssc-assignment.jar", options);
     }
 
-    public static void printInfo(String folderPath){
-        // print the number of files and the size of the folder
-    }
+    public static void count_bbb
 }
