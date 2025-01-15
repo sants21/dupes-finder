@@ -1,6 +1,7 @@
 package io.muzoo.ssc;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.google.common.hash.Hashing;
 import io.muzoo.ssc.assignment.tracker.SscAssignment;
 import org.apache.commons.cli.*;
 
@@ -66,17 +67,20 @@ public class Main extends SscAssignment {
             switch (algorithm.toLowerCase()) {
                 case "bbb" -> {
                     if (count) {
-                        countDuplicates = count_bbb(rootPath, countDuplicates, files, duplicates);
+                        hashing(rootPath, files, duplicates, "bbb");
+                        countDuplicates = getCountDuplicates(duplicates);
                     }
                 }
                 case "sha256" -> {
                     if (count) {
-                        // count_sha256(rootPath);
+                        hashing(rootPath, files, duplicates,"sha256");
+                        countDuplicates = getCountDuplicates(duplicates);
                     }
                 }
                 case "md5" -> {
                     if (count) {
-                        // count_md5(rootPath);
+                        hashing(rootPath, files, duplicates, "md5");
+                        countDuplicates = getCountDuplicates(duplicates);
                     }
                 }
             }
@@ -128,13 +132,39 @@ public class Main extends SscAssignment {
         formatter.printHelp("java -jar ssc-assignment.jar", options);
     }
 
-    private static int count_bbb(Path rootPath, int countDuplicates, ArrayList<Path> files, HashMap<String, ArrayList<Path>> duplicates) throws IOException {
+    private static void hashing(Path rootPath, ArrayList<Path> files, HashMap<String, ArrayList<Path>> duplicates, String algorithm) throws IOException {
         runFile(rootPath, files);
-        for (Path file : files) {
-            String key = hashforBBB(file);
-            duplicates.putIfAbsent(key, new ArrayList<>());
-            duplicates.get(key).add(file);
+        switch (algorithm) {
+            case "bbb" -> {
+                for (Path file : files) {
+                    String key = hashForBBB(file);
+                    duplicates.putIfAbsent(key, new ArrayList<>());
+                    duplicates.get(key).add(file);
+                }
+            }
+            case "sha256" -> {
+                for (Path file : files) {
+                    String key = HashForSHA256(file);
+                    duplicates.putIfAbsent(key, new ArrayList<>());
+                    duplicates.get(key).add(file);
+                }
+            }
+            case "md5" -> {
+                for (Path file : files) {
+                    String key = HashForMD5(file);
+                    duplicates.putIfAbsent(key, new ArrayList<>());
+                    duplicates.get(key).add(file);
+                }
+            }
         }
+//        for (Path file : files) {
+//            String key = hashForBBB(file);
+//            duplicates.putIfAbsent(key, new ArrayList<>());
+//            duplicates.get(key).add(file);
+//        }
+    }
+
+    private static int getCountDuplicates(HashMap<String, ArrayList<Path>> duplicates) {
         for (ArrayList<Path> value : duplicates.values()) {
             if (value.size() > 1) {
                 countDuplicates++;
@@ -143,7 +173,23 @@ public class Main extends SscAssignment {
         return countDuplicates;
     }
 
-    private static String hashforBBB(Path filePath) throws IOException {
+//    private static String hashing(Path filePath, String algorithm) throws IOException {
+//        switch (algorithm) {
+//            case "bbb" -> {
+//                return hashForBBB(filePath, algorithm);
+//            }
+//            case "sha256" -> {
+//                return hashForSHA256(filePath, algorithm);
+//            }
+//            case "md5" -> {
+//                return hashForMD5(filePath, algorithm);
+//            }
+//            default -> throw new IllegalArgumentException("Invalid algorithm: " + algorithm);
+//        }
+//    }
+
+    private static String hashForBBB(Path filePath) throws IOException {
+        // make a switch case for the algorithms bbb, sha256, md5 and use guava to hash sha246 and md5, for bbb it is completed
         StringBuilder sb = new StringBuilder();
         byte[] bytes = Files.readAllBytes(filePath);
         for (byte b : bytes) {
@@ -152,7 +198,16 @@ public class Main extends SscAssignment {
         return sb.toString();
     }
 
+    private static String HashForSHA256(Path filePath) throws IOException {
+        byte[] bytes = Files.readAllBytes(filePath);
+        return Hashing.sha256().hashBytes(bytes).toString();
+    }
 
+    private static String HashForMD5(Path filePath) throws IOException {
+        byte[] bytes = Files.readAllBytes(filePath);
+        return Hashing.md5().hashBytes(bytes).toString();
+    }
+    
     private static void runFile(Path rootPath, ArrayList<Path> files) { // wont need the runFile method.
         try {
             Files.walkFileTree(rootPath, new SimpleFileVisitor<Path>() {
