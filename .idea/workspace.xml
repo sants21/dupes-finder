@@ -16,9 +16,9 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 4
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4
+}</component>
   <component name="ProjectId" id="2rXFJXQpu1kAfLec0Ps1SLPtUsB" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -27,6 +27,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Application.Main.executor": "Run",
+    "Application.io.muzoo.ssc.Main.executor": "Run",
     "Maven.Homework1 [clean].executor": "Run",
     "Maven.Homework1 [compile].executor": "Run",
     "Maven.Homework1 [package].executor": "Run",
@@ -48,6 +49,16 @@
       <recent name="$PROJECT_DIR$" />
     </key>
   </component>
+  <component name="RunManager">
+    <configuration name="io.muzoo.ssc.Main" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="io.muzoo.ssc.Main" />
+      <module name="Homework1" />
+      <option name="PROGRAM_PARAMETERS" value="-f $PROJECT_DIR$/testing_folder3/dupli_testing -a bbb -c" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -64,7 +75,8 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1736697441692</updated>
-      <workItem from="1736697442738" duration="21901000" />
+      <workItem from="1736697442738" duration="24479000" />
+      <workItem from="1736957021665" duration="6490000" />
     </task>
     <servers />
   </component>
