@@ -1,16 +1,14 @@
 package io.muzoo.ssc;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.google.common.hash.Hashing;
 import io.muzoo.ssc.assignment.tracker.SscAssignment;
 import org.apache.commons.cli.*;
-
 import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
+import java.text.NumberFormat;
 
 public class Main extends SscAssignment {
 
@@ -59,32 +57,6 @@ public class Main extends SscAssignment {
                 throw new IllegalArgumentException("The path is not a directory: " + folderPath);
             }
 
-            if (algorithm == null || !(algorithm.equalsIgnoreCase("bbb") || algorithm.equalsIgnoreCase("sha256") || algorithm.equalsIgnoreCase("md5"))) {
-                printHelp(options);
-                throw new IllegalArgumentException("Invalid or missing algorithm. Specify one of: bbb, sha256, md5");
-            }
-
-            switch (algorithm.toLowerCase()) {
-                case "bbb" -> {
-                    if (count) {
-                        hashing(rootPath, files, duplicates, "bbb");
-                        countDuplicates = getCountDuplicates(duplicates);
-                    }
-                }
-                case "sha256" -> {
-                    if (count) {
-                        hashing(rootPath, files, duplicates,"sha256");
-                        countDuplicates = getCountDuplicates(duplicates);
-                    }
-                }
-                case "md5" -> {
-                    if (count) {
-                        hashing(rootPath, files, duplicates, "md5");
-                        countDuplicates = getCountDuplicates(duplicates);
-                    }
-                }
-            }
-
             Files.walkFileTree(rootPath, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
@@ -96,6 +68,7 @@ public class Main extends SscAssignment {
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                     fileCount++;
                     totalSize += Files.size(file);
+                    files.add(file);
                     return FileVisitResult.CONTINUE;
                 }
 
@@ -104,19 +77,38 @@ public class Main extends SscAssignment {
                     return FileVisitResult.CONTINUE;
                 }
             });
+            NumberFormat formatter = NumberFormat.getInstance();
 
-            System.out.println("Number of files: " + fileCount);
-            System.out.println("Total size (bytes): " + totalSize);
-            System.out.println("Number of folders: " + folderCount);
-            System.out.println("Number of duplicates: " + countDuplicates);
+            System.out.println("Number of files: " + formatter.format(fileCount));
+            System.out.println("Total size (bytes): " + formatter.format(totalSize));
+            System.out.println("Number of folders: " + formatter.format(folderCount));
+
+            if (algorithm == null || !(algorithm.equalsIgnoreCase("bbb") || algorithm.equalsIgnoreCase("sha256") || algorithm.equalsIgnoreCase("md5"))) {
+                printHelp(options);
+                throw new IllegalArgumentException("Invalid or missing algorithm. Specify one of: bbb, sha256, md5");
+            }
+            switch (algorithm.toLowerCase()) {
+                case "bbb" -> {
+                    hashing(files, duplicates, "bbb");
+                    countDuplicates = getCountDuplicates(duplicates);
+                }
+                case "sha256" -> {
+                    hashing(files, duplicates, "sha256");
+                    countDuplicates = getCountDuplicates(duplicates);
+                }
+                case "md5" -> {
+                    hashing(files, duplicates, "md5");
+                    countDuplicates = getCountDuplicates(duplicates);
+                }
+            }
+
+            if (count) {
+                System.out.println("Number of duplicates: " + countDuplicates);
+            }
 
             if (print) {
-                duplicates.forEach((hash, paths) -> {
-                    if (paths.size() > 1) {
-                        System.out.println("Duplicate group:");
-                        paths.forEach(System.out::println);
-                    }
-                });
+                System.out.println("Duplicate files:");
+                printDuplicates(duplicates);
             }
 
         } catch (ParseException | IOException e) {
@@ -132,8 +124,7 @@ public class Main extends SscAssignment {
         formatter.printHelp("java -jar ssc-assignment.jar", options);
     }
 
-    private static void hashing(Path rootPath, ArrayList<Path> files, HashMap<String, ArrayList<Path>> duplicates, String algorithm) throws IOException {
-        runFile(rootPath, files);
+    private static void hashing(ArrayList<Path> files, HashMap<String, ArrayList<Path>> duplicates, String algorithm) throws IOException {
         switch (algorithm) {
             case "bbb" -> {
                 for (Path file : files) {
@@ -157,11 +148,6 @@ public class Main extends SscAssignment {
                 }
             }
         }
-//        for (Path file : files) {
-//            String key = hashForBBB(file);
-//            duplicates.putIfAbsent(key, new ArrayList<>());
-//            duplicates.get(key).add(file);
-//        }
     }
 
     private static int getCountDuplicates(HashMap<String, ArrayList<Path>> duplicates) {
@@ -173,23 +159,26 @@ public class Main extends SscAssignment {
         return countDuplicates;
     }
 
-//    private static String hashing(Path filePath, String algorithm) throws IOException {
-//        switch (algorithm) {
-//            case "bbb" -> {
-//                return hashForBBB(filePath, algorithm);
-//            }
-//            case "sha256" -> {
-//                return hashForSHA256(filePath, algorithm);
-//            }
-//            case "md5" -> {
-//                return hashForMD5(filePath, algorithm);
-//            }
-//            default -> throw new IllegalArgumentException("Invalid algorithm: " + algorithm);
-//        }
-//    }
+    private static void printDuplicates(HashMap<String, ArrayList<Path>> duplicates) {
+        for (String key : duplicates.keySet()) {
+            ArrayList<Path> paths = duplicates.get(key);
+            if (paths.size() > 1) {
+                System.out.println(" ");
+                System.out.println("====================================");
+                for (Path path : paths) {
+                    int times = paths.indexOf(path);
+                    if (times == paths.size() - 1){
+                        System.out.print(path);
+                    }
+                    else {
+                        System.out.print(path + " + ");
+                    }
+                }
+            }
+        }
+    }
 
     private static String hashForBBB(Path filePath) throws IOException {
-        // make a switch case for the algorithms bbb, sha256, md5 and use guava to hash sha246 and md5, for bbb it is completed
         StringBuilder sb = new StringBuilder();
         byte[] bytes = Files.readAllBytes(filePath);
         for (byte b : bytes) {
@@ -206,19 +195,5 @@ public class Main extends SscAssignment {
     private static String HashForMD5(Path filePath) throws IOException {
         byte[] bytes = Files.readAllBytes(filePath);
         return Hashing.md5().hashBytes(bytes).toString();
-    }
-    
-    private static void runFile(Path rootPath, ArrayList<Path> files) { // wont need the runFile method.
-        try {
-            Files.walkFileTree(rootPath, new SimpleFileVisitor<Path>() {
-                @Override
-                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                    files.add(file);
-                    return FileVisitResult.CONTINUE;
-                }
-            });
-        } catch (IOException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
     }
 }
