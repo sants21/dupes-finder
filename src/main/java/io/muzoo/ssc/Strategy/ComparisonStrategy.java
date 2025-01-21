@@ -1,8 +1,8 @@
 package io.muzoo.ssc.Strategy;
 
+import io.muzoo.ssc.FileItem;
+
 public interface ComparisonStrategy {
 
-    public static boolean compare(String file1, String file2){
-        return false;
-    }
+    boolean compare(FileItem file1, FileItem file2);
 }

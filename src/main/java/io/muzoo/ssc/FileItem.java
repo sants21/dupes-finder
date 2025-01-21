@@ -14,15 +14,20 @@ public class FileItem {
         this.hash = hash;
     }
 
+    public FileItem(Path file) {
+        this.path = file;
+    }
+
     public Path getPath() {
         return path;
     }
-
-    public Path getRelativePath() {
-        return relativePath;
-    }
-
-    public String getHash() {
-        return hash;
-    }
 }
+
+//    public Path getRelativePath() {
+//        return relativePath;
+//    }
+//
+//    public String getHash() {
+//        return hash;
+//    }
+//}

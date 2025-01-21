@@ -1,18 +1,13 @@
 package io.muzoo.ssc.Strategy;
 
+public class ComparisonFactory {
 
-public class ComparisonFactory { // check animal factory
-
-    public static comparisonstrategy(String strategy) {
-        switch (strategy) {
-            {
-                case "ByteByByteComparison":
-                    return new ByteByByteComparison();
-                case "Sha256Comparison":
-                    return new Sha256Comparison();
-                default:
-                    return null;
-            }
-        }
+    public static ComparisonStrategy comparisonstrategy(String strategy) {
+        return switch (strategy) {
+            case "ByteByByteComparison" -> new ByteByByteComparison();
+            case "Sha256Comparison" -> new Sha256Comparison();
+            case "MD5Comparison" -> new MD5Comparison();
+            default -> null;
+        };
     }
 }
