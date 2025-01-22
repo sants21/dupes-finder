@@ -1,19 +1,34 @@
 package io.muzoo.ssc;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
 // instances of fileItem
 public class FileGroup {
-    private FileItem file1;
-    private FileItem file2;
+//    private FileItem file1;
+//    private FileItem file2;
+    private List<FileItem> files;
+    private String hash;
 
-    public FileGroup(FileItem file1, FileItem file2) {
-        this.file1 = file1;
-        this.file2 = file2;
+    public FileGroup(String hash) {
+        this.hash = hash;
+        this.files = new ArrayList<>();
     }
 
-    public FileItem getFile1() {
-        return file1;
+    public void addFile(FileItem file) {
+        files.add(file);
     }
 
-    public FileItem getFile2() {
-        return file2;
+    public List<FileItem> getFiles() {
+        return files;
+    }
+
+    public String getHash() {
+        return this.hash;
+    }
+
+    public boolean contains(FileItem file) {
+        return files.contains(file);
     }
 }
