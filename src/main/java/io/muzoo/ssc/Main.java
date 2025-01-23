@@ -31,7 +31,7 @@ public class Main extends SscAssignment {
 //        options.addOption(Option.builder("f").longOpt("filePath").hasArg(true).desc("specify the path to the target folder").build());
 //
 //        CommandLineParser parser = new DefaultParser();
-//
+
 //        try {
 //            CommandLine command = parser.parse(options, args);
 //
@@ -199,14 +199,11 @@ public class Main extends SscAssignment {
 //}
 
     public static void main(String[] args) {
-        String path = "C:\\Users\\User\\Desktop\\test";
-        String algorithm = "bbb";
-        Option option = new Option("c", "count-duplicates", false, "count the number of duplicates");
+//        String path = "C:\\Users\\User\\Desktop\\test";
+//        String algorithm = "bbb";
+        //Option option = new Option("c", "count-duplicates", false, "count the number of duplicates");
 
-        RunnerConfig runnerConfig = new RunnerConfig(options);
-        runnerConfig.buildFiner(args);
-        DuplicateFinder duplicateFinder = new DuplicateFinder(runnerConfig);
-        duplicateFinder.find(runnerConfig);
-        duplicateFinder.print(printer);
+        RunnerConfig runnerConfig = new RunnerConfig(args);
+        runnerConfig.run();
     }
 }

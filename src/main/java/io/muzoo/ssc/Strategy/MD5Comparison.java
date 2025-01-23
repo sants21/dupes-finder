@@ -23,13 +23,15 @@ public class MD5Comparison implements ComparisonStrategy { // have to implement 
 
     private String getMD5(FileItem file) throws Exception {
         if (file.getChecksum() == null) {
-            file.setChecksum(computeMD5(file.getPath()));
+            file.setChecksum(computeHash(file.getPath()));
         }
         return file.getChecksum();
     }
 
-    private String computeMD5(Path path) throws Exception {
+    @Override
+    public String computeHash(Path path) throws Exception {
         MessageDigest md = MessageDigest.getInstance("MD5");
+
         try (FileInputStream is = new FileInputStream(path.toFile())) {
             byte[] data = new byte[8192];
             int read;
