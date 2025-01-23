@@ -1,13 +1,10 @@
 package io.muzoo.ssc;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 // instances of fileItem
 public class FileGroup {
-//    private FileItem file1;
-//    private FileItem file2;
     private List<FileItem> files;
     private String hash;
 

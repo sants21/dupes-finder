@@ -15,7 +15,6 @@ public class DuplicateFinder {
     private int fileCount = 0;
     private int folderCount = 0;
     private long totalSize = 0;
-    private int countDuplicates = 0;
     private ArrayList<FileGroup> duplicates = new ArrayList<>();
 
     public DuplicateFinder(ComparisonStrategy algorithm) {
@@ -58,7 +57,6 @@ public class DuplicateFinder {
 
     public FileGroupList findDuplicates() {
         duplicates = new ArrayList<>();
-        countDuplicates = 0;
 
         if (files.isEmpty()) {
             return new FileGroupList(duplicates);
@@ -76,7 +74,6 @@ public class DuplicateFinder {
             }
         }
 
-        countDuplicates = duplicates.size();
         return new FileGroupList(duplicates);
     }
 
@@ -108,23 +105,15 @@ public class DuplicateFinder {
         return fileGroup;
     }
 
-    public void print() {
-        System.out.println("Number of files: " + fileCount);
-        System.out.println("Total size (bytes): " + totalSize);
-        System.out.println("Number of folders: " + folderCount);
-        System.out.println("Number of duplicates: " + countDuplicates);
+    public int getFileCount() {
+        return fileCount;
+    }
 
-        if (duplicates.isEmpty()) {
-            System.out.println("No duplicate files found.");
-            return;
-        }
+    public int getFolderCount() {
+        return folderCount;
+    }
 
-        System.out.println("Duplicate files:");
-        for (FileGroup fileGroup : duplicates) {
-            System.out.println(fileGroup.getHash());
-            for (FileItem file : fileGroup.getFiles()) {
-                System.out.println(file.getPath());
-            }
-        }
+    public long getTotalSize() {
+        return totalSize;
     }
 }
